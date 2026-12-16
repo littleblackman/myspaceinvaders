@@ -4,9 +4,13 @@ Un petit jeu de tir en JavaScript, sans bibliothèque ni framework, construit é
 
 **C'est un support de cours de 2018, remis à jour en décembre 2026.** Les étapes 01 à 06 sont les branches d'origine, conservées telles quelles. Les étapes 07 à 10 corrigent le jeu, le rendent autonome et le terminent.
 
+**[Jouer en ligne](https://littleblackman.github.io/myspaceinvaders/)**
+
 ![Le jeu : un vaisseau tire sur des ennemis au-dessus d'un décor enneigé](assets/image/preview.jpg)
 
 ## Jouer
+
+Le plus simple est de [jouer en ligne](https://littleblackman.github.io/myspaceinvaders/), avec un clavier. Pour récupérer le code :
 
 ```bash
 git clone https://github.com/littleblackman/myspaceinvaders.git
