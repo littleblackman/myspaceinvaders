@@ -19,7 +19,7 @@ class Ennemy extends Ship {
         this.shouted = false;
 
         // explosion
-        this.explosionUrl     = "http://elearning/myspaceinvaders/assets/image/explosion-90x85.png";
+        this.explosionUrl     = "assets/image/explosion-90x85.png";
         this.explosionImg     = new Image();
         this.explosionImg.src = this.explosionUrl;
 

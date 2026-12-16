@@ -12,7 +12,7 @@ window.onload = function () {
     canvas.height = 600;
 
     // create leader
-    let leader = new Leader("http://elearning/myspaceinvaders/assets/image/star-wars-tie-fighter-drawing-40x30.png", 40, 30, canvas.width, canvas.height);
+    let leader = new Leader("assets/image/star-wars-tie-fighter-drawing-40x30.png", 40, 30, canvas.width, canvas.height);
 
     // game
     var game = new Game(leader.img);
@@ -87,7 +87,7 @@ window.onload = function () {
     }
 
     function addEnnemy() {
-        var ennemy = new Ennemy("http://elearning/myspaceinvaders/assets/image/x-wing-40x40.png", 40, 40, canvas.width, canvas.height);
+        var ennemy = new Ennemy("assets/image/x-wing-40x40.png", 40, 40, canvas.width, canvas.height);
         ennemies.push(ennemy);
     }
 

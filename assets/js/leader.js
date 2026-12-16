@@ -31,7 +31,7 @@ class Leader extends Ship{
         this.destroy   = false;
 
         // explosion
-        this.explosionUrl     = "http://elearning/myspaceinvaders/assets/image/explosion-blue-90x85.png";
+        this.explosionUrl     = "assets/image/explosion-blue-90x85.png";
         this.explosionImg     = new Image();
         this.explosionImg.src = this.explosionUrl;
 
