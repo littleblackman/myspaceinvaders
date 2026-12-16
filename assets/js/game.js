@@ -52,6 +52,10 @@ class Game {
      * @param ctx
      */
     draw(ctx) {
+        // panel readable on any background
+        ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+        ctx.fillRect(0, 0, ctx.canvas.width, 28);
+
         let width  = this.lifeSymbol.width/2;
         let height = this.lifeSymbol.height/2;
 
@@ -61,7 +65,7 @@ class Game {
 
         ctx.fillStyle = "#000000";
         ctx.textAlign = "left";
-        ctx.font = "12px Arial";
+        ctx.font = "bold 14px Arial";
         ctx.fillText("LEVEL: " + this.level + " - SCORE: " + this.score, 10, 20);
     }
 

@@ -5,6 +5,8 @@ window.onload = function () {
     const canvas = document.getElementById("myCanvasGame");
     const ctx    = canvas.getContext('2d');
 
+    const background = new Background("assets/image/ice-map.jpg", canvas.height);
+
     let leader, game, ennemies, nextEnnemy, lastTime;
 
     keyboardListener();
@@ -51,6 +53,7 @@ window.onload = function () {
             nextEnnemy = game.ennemyInterval;
         }
 
+        background.update(delta);
         game.update(delta);
         leader.update(delta);
         ennemies.forEach(ennemy => ennemy.update(delta));
@@ -63,6 +66,7 @@ window.onload = function () {
 
     function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        background.draw(ctx);
 
         ennemies.forEach(ennemy => ennemy.draw(ctx));
         leader.drawShout(ctx);
