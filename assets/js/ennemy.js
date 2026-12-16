@@ -3,7 +3,7 @@
  */
 class Ennemy extends Ship {
 
-    constructor(url, widthImg, imgHeight, canvasWith, canvasHeight)
+    constructor(url, widthImg, imgHeight, canvasWith, canvasHeight, speed)
     {
         super(url, widthImg, imgHeight, canvasWith, canvasHeight);
 
@@ -12,7 +12,7 @@ class Ennemy extends Ship {
         this.yShip = -this.height;
 
         // speed in pixels per second
-        this.speed = 240;
+        this.speed = speed;
 
         // on, destroyed (explosion visible) or off (to delete)
         this.state = 'on';

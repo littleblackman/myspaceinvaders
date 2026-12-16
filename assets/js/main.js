@@ -5,9 +5,6 @@ window.onload = function () {
     const canvas = document.getElementById("myCanvasGame");
     const ctx    = canvas.getContext('2d');
 
-    // time between two ennemies, in seconds
-    const ENNEMY_INTERVAL = 2;
-
     let leader, game, ennemies, nextEnnemy, lastTime;
 
     keyboardListener();
@@ -51,7 +48,7 @@ window.onload = function () {
         nextEnnemy -= delta;
         if(nextEnnemy <= 0) {
             addEnnemy();
-            nextEnnemy = ENNEMY_INTERVAL;
+            nextEnnemy = game.ennemyInterval;
         }
 
         game.update(delta);
@@ -82,7 +79,7 @@ window.onload = function () {
     }
 
     function addEnnemy() {
-        ennemies.push(new Ennemy("assets/image/x-wing-40x40.png", 40, 40, canvas.width, canvas.height));
+        ennemies.push(new Ennemy("assets/image/x-wing-40x40.png", 40, 40, canvas.width, canvas.height, game.ennemySpeed));
     }
 
     /**

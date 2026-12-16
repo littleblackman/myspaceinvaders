@@ -10,10 +10,33 @@ class Game {
         this.life       = 3;
         this.score      = 0;
         this.status     = "play";   // play or over
-        this.level      = 1;
 
         // the leader can't be hit again during this time, in seconds
         this.protection = 0;
+    }
+
+    /**
+     * next level every 50 points
+     * @returns {number}
+     */
+    get level() {
+        return 1 + Math.floor(this.score / 50);
+    }
+
+    /**
+     * speed of the new ennemies, in pixels per second
+     * @returns {number}
+     */
+    get ennemySpeed() {
+        return Math.min(500, 160 + 40 * (this.level - 1));
+    }
+
+    /**
+     * time between two ennemies, in seconds
+     * @returns {number}
+     */
+    get ennemyInterval() {
+        return Math.max(0.4, 1.6 - 0.2 * (this.level - 1));
     }
 
     /**
