@@ -9,8 +9,18 @@ class Game {
         this.lifeSymbol = lifeSymbol;
         this.life       = 3;
         this.score      = 0;
-        this.status     = "play";   // play or break or over
+        this.status     = "play";   // play or over
         this.level      = 1;
+
+        // the leader can't be hit again during this time, in seconds
+        this.protection = 0;
+    }
+
+    /**
+     * @param delta time since the last image, in seconds
+     */
+    update(delta) {
+        this.protection = Math.max(0, this.protection - delta);
     }
 
     /**
@@ -19,119 +29,83 @@ class Game {
      * @param ctx
      */
     draw(ctx) {
-        let xPos = 800 - this.lifeSymbol.width;
+        let width  = this.lifeSymbol.width/2;
+        let height = this.lifeSymbol.height/2;
 
-        for(let i = 0; i < this.life; i++) {
-            ctx.drawImage(this.lifeSymbol, xPos, 5,this.lifeSymbol.width/2, this.lifeSymbol.height/2 );
-            xPos = xPos - this.lifeSymbol.width/2 - 4;
+        for(let i = 1; i <= this.life; i++) {
+            ctx.drawImage(this.lifeSymbol, ctx.canvas.width - i * (width + 4), 5, width, height);
         }
 
         ctx.fillStyle = "#000000";
+        ctx.textAlign = "left";
         ctx.font = "12px Arial";
-        ctx.fillText("LEVEL: "+this.level+" - SCORE:"+this.score, 10,20);
+        ctx.fillText("LEVEL: " + this.level + " - SCORE: " + this.score, 10, 20);
     }
 
     /**
-     * draw the sreen of game over
+     * draw the screen of game over
      * @param ctx
      */
     drawGameOver(ctx) {
+        let xCenter = ctx.canvas.width/2;
+        let yCenter = ctx.canvas.height/2;
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+        ctx.fillRect(xCenter - 160, yCenter - 60, 320, 120);
+
         ctx.fillStyle = "#000000";
-        ctx.font = "20px Arial";
-        ctx.fillText("GAME OVER", 370,300);
+        ctx.textAlign = "center";
+        ctx.font = "30px Arial";
+        ctx.fillText("GAME OVER", xCenter, yCenter - 5);
+        ctx.font = "16px Arial";
+        ctx.fillText("Score : " + this.score + " - Entrée pour rejouer", xCenter, yCenter + 30);
     }
 
     /**
-     * check if ennemy shout leader
+     * check if an ennemy hits the leader
      *
      * @param leader
      * @param ennemies
      */
     checkCollisionLeader(leader, ennemies) {
+        if(this.protection > 0) return;
 
-        // check all ennemies
-        for (var j = 0; j < ennemies.length; j++) {
-            let ennemy = ennemies[j];
-            if(
-                leader.xShipCenter > ennemy.borderLeft && leader.xShipCenter < ennemy.borderRight
-                && leader.yShipCenter > ennemy.borderTop  && leader.yShipCenter < ennemy.borderBottom
-            ) {
-                leader.destroy = true;
-                this.retrieveLife();
-            }
+        let ennemy = ennemies.find(ennemy => ennemy.state === 'on' && ennemy.contains(leader.xShipCenter, leader.yShipCenter));
+        if(ennemy) {
+            ennemy.state = 'destroyed';
+            this.retrieveLife();
         }
-
     }
 
     /**
-     * check if the ennemies is shouted
+     * check if the ennemies are shouted
      *
+     * @param leader
      * @param ennemies
-     * @param xShout
-     * @param yShout
      */
     checkEnnemiesShouted(leader, ennemies) {
 
-        let salve = leader.salve;
-        if(salve.length > 0) {
+        // keep only the shouts which hit nothing: one shout destroys one ennemy
+        leader.salve = leader.salve.filter(shout => {
+            let ennemy = ennemies.find(ennemy => ennemy.state === 'on' && ennemy.contains(shout.x, shout.y));
+            if(!ennemy) return true;
 
-            // check all salves
-            for (var i = 0; i < salve.length; i++) {
-
-                let xShout = salve[i][0];
-                let yShout = salve[i][1];
-
-                // check all ennemies
-                for (var j = 0; j < ennemies.length; j++) {
-                    let ennemy = ennemies[j];
-                    if(
-                           xShout > ennemy.borderLeft && xShout < ennemy.borderRight
-                        && yShout > ennemy.borderTop  && yShout < ennemy.borderBottom
-                    ) {
-                        ennemy.shouted = true;
-                        this.score += ennemy.point;
-                        leader.salve.splice(i, 1);
-                    }
-                }
-            }
-        }
+            ennemy.state = 'destroyed';
+            this.score += ennemy.point;
+            return false;
+        });
     }
-
-    /**
-     * update the game status
-     */
-    updateStatus() {
-        if(this.status === "break") {
-            let time = Date.now();
-            if(time - sessionStorage.getItem('break') > 1000) {
-                sessionStorage.removeItem('break');
-                this.resetStatus();
-            }
-        }
-    }
-
 
     /**
      * retrieve a life
      */
     retrieveLife() {
-        let time = Date.now();
-        sessionStorage.setItem('break', time);
-        if(this.status === "play") {
-            this.status = "break";
-            this.life --;
+        this.life--;
+        this.protection = 1;
 
-            if(this.life === 0) {
-                this.status = "over";
-            }
+        if(this.life === 0) {
+            this.status = "over";
         }
-    }
-
-    /**
-     * set status to play
-     */
-    resetStatus() {
-       this.status = "play";
     }
 
 }

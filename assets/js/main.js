@@ -2,147 +2,122 @@
 
 window.onload = function () {
 
+    const canvas = document.getElementById("myCanvasGame");
+    const ctx    = canvas.getContext('2d');
+
+    // time between two ennemies, in seconds
+    const ENNEMY_INTERVAL = 2;
+
+    let leader, game, ennemies, nextEnnemy, lastTime;
+
     keyboardListener();
-
-
-    // create canvas game;
-    const canvas  = document.getElementById("myCanvasGame");
-    const ctx     = canvas.getContext('2d');
-    canvas.width  = 800;
-    canvas.height = 600;
-
-    // create leader
-    let leader = new Leader("assets/image/star-wars-tie-fighter-drawing-40x30.png", 40, 30, canvas.width, canvas.height);
-
-    // game
-    var game = new Game(leader.img);
-
-    // ennemies
-    var ennemies = [];
-
-    // load game
     initGame();
 
+    /**
+     * start a new game
+     */
     function initGame() {
-        addEnnemy();
-        setInterval(addEnnemy, 2000);
-        animate();
+        leader     = new Leader("assets/image/star-wars-tie-fighter-drawing-40x30.png", 40, 30, canvas.width, canvas.height);
+        game       = new Game(leader.img);
+        ennemies   = [];
+        nextEnnemy = 0;
+        lastTime   = null;
+        requestAnimationFrame(animate);
     }
 
     /**
-     * create the view animation
+     * game loop
+     * @param time given by the browser, in milliseconds
      */
-    function animate() {
+    function animate(time) {
 
-        // clear canvas
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        // The screen can display 60, 120 or 144 images per second: each move depends on the elapsed time,
+        // never on the number of images. The limit avoids a big jump when the player comes back on the tab.
+        let delta = lastTime === null ? 0 : Math.min((time - lastTime) / 1000, 1/30);
+        lastTime  = time;
 
-        // check game status
-        game.updateStatus();
+        update(delta);
+        draw();
 
-        // update and draw leader
-        leader.goMove();
-        leader.draw(ctx);
-        leader.drawShout(ctx);
+        // stop the loop when the game is over
+        if(game.status === "over") {
+            game.drawGameOver(ctx);
+            return;
+        }
+        requestAnimationFrame(animate);
+    }
 
-        // update collisions
+    function update(delta) {
+        nextEnnemy -= delta;
+        if(nextEnnemy <= 0) {
+            addEnnemy();
+            nextEnnemy = ENNEMY_INTERVAL;
+        }
+
+        game.update(delta);
+        leader.update(delta);
+        ennemies.forEach(ennemy => ennemy.update(delta));
+
         game.checkEnnemiesShouted(leader, ennemies);
         game.checkCollisionLeader(leader, ennemies);
 
-        // update and draw ennemies shout or not(or delete)
-        if(ennemies.length > 0) {
-            for (var i = 0; i < ennemies.length; i++) {
-                ennemies[i].update();
-                // draw ennemies destroy
-                if(ennemies[i].shouted === true) {
-                    ennemies[i].drawDestroy(ctx);
-                }
-                // draw
-                if(ennemies[i].state === 'on') {
-                    ennemies[i].draw(ctx);
-                } else {
-                    ennemies.splice(i,1);
-                }
-            }
-        }
+        ennemies = ennemies.filter(ennemy => ennemy.state !== 'off');
+    }
 
-        // draw leader destroy
-        if(leader.destroy === true) {
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ennemies.forEach(ennemy => ennemy.draw(ctx));
+        leader.drawShout(ctx);
+
+        // the leader has just been hit
+        if(game.protection > 0.7) {
             leader.drawDestroy(ctx);
-            leader.destroy = false;
+        // then it blinks as long as it is protected
+        } else if(Math.floor(game.protection * 10) % 2 === 0) {
+            leader.draw(ctx);
         }
 
-        // information show
         game.draw(ctx);
-
-        // game loop
-       requestAnimationFrame(animate);
-
-        // stop the game
-        if(game.status === "over") {
-            cancelAnimationFrame(animate);
-            game.drawGameOver(ctx);
-        }
-        
     }
 
     function addEnnemy() {
-        var ennemy = new Ennemy("assets/image/x-wing-40x40.png", 40, 40, canvas.width, canvas.height);
-        ennemies.push(ennemy);
+        ennemies.push(new Ennemy("assets/image/x-wing-40x40.png", 40, 40, canvas.width, canvas.height));
     }
 
     /**
      * listen the keyboard interaction
      */
     function keyboardListener() {
-        document.addEventListener('keydown', (event) => {
-            let key = event.keyCode;
 
-            switch (key) {
-                // ArrowLeft
-                case 37:
-                    leader.move      = "on";
-                    leader.direction = "left";
-                    break;
-                // ArrowRight
-                case 39:
-                    leader.move      = "on";
-                    leader.direction = "right";
-                    break;
-                // Space
-                case 32:
-                    leader.addShout();
-                    break;
-                default:
-                    return;
-            }
+        // keys currently pressed
+        const keys = new Set();
+
+        function updateDirection() {
+            leader.direction = (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0);
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if(event.code === 'Enter' && game.status === "over") initGame();
+            if(event.code === 'Space') leader.addShout();
+
+            // the page must not scroll
+            if(['ArrowLeft', 'ArrowRight', 'Space'].includes(event.code)) event.preventDefault();
+
+            keys.add(event.code);
+            updateDirection();
         });
 
         document.addEventListener('keyup', (event) => {
-            let key = event.keyCode;
+            keys.delete(event.code);
+            updateDirection();
+        });
 
-            switch (key) {
-                // ArrowLeft
-                case 37:
-                    leader.move = "off";
-                    break;
-                // ArrowRight
-                case 39:
-                    leader.move = "off";
-                    break;
-                default:
-                    return;
-            }
-        })
-
+        // a key released in another window is never notified
+        window.addEventListener('blur', () => {
+            keys.clear();
+            updateDirection();
+        });
     }
 
-
-
 };
-
-
-
-
-
-

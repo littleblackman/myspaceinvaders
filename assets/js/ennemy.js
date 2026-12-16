@@ -7,57 +7,48 @@ class Ennemy extends Ship {
     {
         super(url, widthImg, imgHeight, canvasWith, canvasHeight);
 
-        // ship position
-        this.xShip = this.randomXPosition;
-        this.yShip = 0; //-this.height;
+        // ship position: random, just above the screen
+        this.xShip = Math.random() * (this.canvasWith - this.width);
+        this.yShip = -this.height;
 
-        // step mouvement
-        this.yStep = this.height/10;
+        // speed in pixels per second
+        this.speed = 240;
 
-        // state
-        this.state   = 'on';
-        this.shouted = false;
+        // on, destroyed (explosion visible) or off (to delete)
+        this.state = 'on';
 
         // explosion
-        this.explosionUrl     = "assets/image/explosion-90x85.png";
         this.explosionImg     = new Image();
-        this.explosionImg.src = this.explosionUrl;
+        this.explosionImg.src = "assets/image/explosion-90x85.png";
+        this.explosionTime    = 0.2;
 
         this.point = 5;
-
     }
 
     /**
-     * get a random position at beginning
-     * @returns {number}
+     * update the vertical position, or the explosion
+     * @param delta time since the last image, in seconds
      */
-    get randomXPosition() {
-        return Math.floor(Math.random() * Math.floor(this.canvasWith-this.width));
-    }
-
-    /**
-     * update the Vertical position
-     * and set the ennemy at false "off"
-     *
-     */
-    update() {
-
-        // if not destroyed
-        if (this.shouted === false) {
-            this.yShip = this.yShip + this.yStep;
+    update(delta) {
+        if(this.state === 'on') {
+            this.yShip += this.speed * delta;
 
             // if out of screen set to off
-            if (this.yShip > this.canvasHeight) {
-                this.state = 'off';
-            }
+            if(this.yShip > this.canvasHeight) this.state = 'off';
 
-        } else {
-            this.state = 'off'; // if destroyed
+        } else if(this.state === 'destroyed') {
+            this.explosionTime -= delta;
+            if(this.explosionTime <= 0) this.state = 'off';
         }
     }
 
-
-
+    /**
+     * draw the ship or its explosion
+     * @param ctx
+     */
+    draw(ctx) {
+        if(this.state === 'on') super.draw(ctx);
+        if(this.state === 'destroyed') this.drawDestroy(ctx);
+    }
 
 }
-

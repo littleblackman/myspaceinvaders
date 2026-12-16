@@ -1,7 +1,7 @@
 /**
  * create the leader object
  */
-class Leader extends Ship{
+class Leader extends Ship {
 
     constructor(url, widthImg, imgHeight, canvasWith, canvasHeight) {
 
@@ -11,111 +11,60 @@ class Leader extends Ship{
         this.xShip = this.canvasWith/2 - this.width/2;
         this.yShip = this.canvasHeight - this.height;
 
-        // shout missile position
-        this.shoutWidth = 2;
-        this.shoutHeight= 20;
-        this.shoutColor = "#ff0000";
+        // speed in pixels per second
+        this.speed      = 500;
+        this.shoutSpeed = 900;
 
-        // salve shouts
+        // shout missile
+        this.shoutWidth  = 2;
+        this.shoutHeight = 20;
+        this.shoutColor  = "#ff0000";
+
+        // salve shouts: list of {x, y}
         this.salve = [];
 
         // limit of shout
         this.limitShout = 3;
 
-        // step mouvement
-        this.xStep = this.width/4;
-
-        // configuration
-        this.move      = "off";
-        this.direction = "right";
-        this.destroy   = false;
+        // -1: left, 0: don't move, 1: right
+        this.direction = 0;
 
         // explosion
-        this.explosionUrl     = "assets/image/explosion-blue-90x85.png";
         this.explosionImg     = new Image();
-        this.explosionImg.src = this.explosionUrl;
+        this.explosionImg.src = "assets/image/explosion-blue-90x85.png";
 
     }
 
     /**
-     * draw the shout in ctx
+     * move the ship and its shouts
+     * @param delta time since the last image, in seconds
+     */
+    update(delta) {
+        let newXShip = this.xShip + this.direction * this.speed * delta;
+        this.xShip = Math.min(this.limitRight, Math.max(this.limitLeft, newXShip));
+
+        this.salve.forEach(shout => shout.y -= this.shoutSpeed * delta);
+
+        // delete the shouts out of canvas
+        this.salve = this.salve.filter(shout => shout.y + this.shoutHeight > 0);
+    }
+
+    /**
+     * draw the shouts in ctx
      * @param ctx
      */
     drawShout(ctx) {
-        this.updateShout();
-        if(this.salve.length > 0) {
-            ctx.fillStyle = this.shoutColor;
-            for (var i = 0; i < this.salve.length; i++) {
-                let xShout = this.salve[i][0];
-                let yShout = this.salve[i][1];
-                ctx.fillRect(xShout, yShout,  this.shoutWidth,  this.shoutHeight);
-            }
-        }
-
-    }
-
-    /**
-     * update the salve shouts
-     * calculate the news coords
-     * delete the shout out of canvas
-     */
-    updateShout() {
-        // if no shout
-        if(this.salve.length < 1) return null;
-
-        // parse all shouts
-        for (var i = 0; i < this.salve.length; i++) {
-
-            // if the shout is out screen
-            if(this.salve[i][1] < 0) {
-                // delete and continue to next iteration
-                this.salve.splice(i, 1);
-                continue;
-            }
-            // update shout position
-            this.salve[i][1] = this.salve[i][1] - this.height;
-        }
-    }
-
-
-    /**
-     * move the ship on left or right
-     * @param direction
-     */
-    goMove() {
-        if(this.move === "off") return null;
-
-        if(this.direction === "left") {
-            var move = this.xStep * -1;
-        } else {
-            var move = this.xStep;
-        }
-
-        let newXShip = this.xShip + move;
-
-        // limit left
-        if( newXShip < this.limitLeft ) {
-            newXShip = this.limitLeft;
-        }
-
-        // limit right
-        if( newXShip > this.limitRight) {
-            newXShip = this.limitRight;
-        }
-
-        this.xShip = newXShip;
+        ctx.fillStyle = this.shoutColor;
+        this.salve.forEach(shout => ctx.fillRect(shout.x, shout.y, this.shoutWidth, this.shoutHeight));
     }
 
     /**
      * add a shout in the salve array
      */
     addShout() {
-        if(this.salve.length < this.limitShout)
-        {
-            this.salve.push([this.xShipCenter, this.yShipCenter]);
+        if(this.salve.length < this.limitShout) {
+            this.salve.push({x: this.xShipCenter, y: this.yShip});
         }
     }
 
-
 }
-

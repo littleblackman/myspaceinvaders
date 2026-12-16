@@ -6,9 +6,8 @@ class Ship {
     constructor(url, widthImg, imgHeight, canvasWith, canvasHeight) {
 
         // construct img;
-        this.url = url;
         this.img = new Image();
-        this.img.src = this.url;
+        this.img.src = url;
 
         // img property
         this.width  = widthImg;
@@ -19,15 +18,15 @@ class Ship {
         this.canvasHeight = canvasHeight;
 
         // limit ship area
-        this.limitLeft  = this.canvasWith/2 - (this.canvasWith/2 - this.width/2);
-        this.limitRight = this.canvasWith/2 + (this.canvasWith/2 - this.width/2) - this.width;
+        this.limitLeft  = this.width/2;
+        this.limitRight = this.canvasWith - this.width*1.5;
 
     }
 
     /**
-     * x coord center ot a ship
+     * x coord center of a ship
      *
-     * @returns {*}
+     * @returns {number}
      */
     get xShipCenter()
     {
@@ -37,52 +36,40 @@ class Ship {
     /**
      * y coord center of a ship
      *
-     * @returns {*}
+     * @returns {number}
      */
     get yShipCenter()
     {
         return this.yShip + this.height/2;
     }
 
-    get borderLeft()
+    /**
+     * check if a point is inside the ship
+     *
+     * @param x
+     * @param y
+     * @returns {boolean}
+     */
+    contains(x, y)
     {
-        return this.xShip;
+        return x > this.xShip && x < this.xShip + this.width
+            && y > this.yShip && y < this.yShip + this.height;
     }
-
-    get borderRight()
-    {
-        return this.xShip + this.width;
-    }
-
-    get borderTop()
-    {
-        return this.yShip;
-    }
-
-    get borderBottom()
-    {
-        return this.yShip + this.height;
-    }
-
 
     /**
      * draw the ship in ctx
      * @param ctx
      */
     draw(ctx) {
-        let x = this.xShip;
-        let y = this.yShip;
-        ctx.drawImage(this.img, x, y);
-    };
+        ctx.drawImage(this.img, this.xShip, this.yShip);
+    }
 
     /**
-     * draw the explosion
+     * draw the explosion, centered on the ship
      * @param ctx
      */
     drawDestroy(ctx) {
-        ctx.drawImage(this.explosionImg, this.xShip-this.width/2, this.yShip-this.height/2);
+        ctx.drawImage(this.explosionImg, this.xShipCenter - this.explosionImg.width/2, this.yShipCenter - this.explosionImg.height/2);
     }
 
-
 }
-
